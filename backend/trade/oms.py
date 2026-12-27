@@ -9,6 +9,7 @@ from __future__ import annotations
 import logging
 import secrets
 import threading
+import time
 from typing import Callable
 
 from ..db import Database, Order, Trade
@@ -19,6 +20,8 @@ from .broker import LIVE_STATUSES, BrokerAdapter, BrokerOrder, OrderReq
 log = logging.getLogger("dalal.oms")
 ACTIVE = ("PENDING", "WORKING", "OPEN")
 STOP_LIMIT_BUFFER = 0.003  # stop-limit price sits 0.3% past the trigger
+UNCONFIRMED_ENTRY_S = 30  # how long an order with no reply may take to show up in the broker's book
+UNCONFIRMED_EXIT_S = 10  # shorter for exits: the position is waiting for protection
 EXIT_BUFFER = 0.005  # marketable exit limit is 0.5% through the market
 
 
@@ -48,6 +51,8 @@ class OrderManager:
         self.broker_for = broker_for
         self.notify = notify  # (kind, trade, message)
         self.lock = threading.RLock()
+        self.clock = time.monotonic
+        self._unconfirmed: dict[str, float] = {}  # tag -> when it was first missing from the book
         self.entry_guard: Callable[[Trade], str | None] = lambda trade: None
         # client order tags must never collide with ones from an earlier database on the same broker account
         self.tag_prefix = db.get("tag_prefix")
@@ -72,25 +77,24 @@ class OrderManager:
         req = OrderReq(row.tag, row.symbol, side, kind, qty, price, trigger, group=str(trade.id))
         broker = self.broker_for(trade.destination)
         send = (lambda: broker.close(req, close_ref)) if close_ref is not None else (lambda: broker.place(req))
-        for attempt in (1, 2):
-            try:
-                self._save_from_book(row, send(), now)
-                return row
-            except EntryBlocked:
-                raise
-            except Exception as exc:
-                log.warning("order %s attempt %d failed: %s", row.tag, attempt, exc)
-                row.message = str(exc)[:200]
-                try:
-                    found = broker.orders().get(row.tag)  # check the book before any resend
-                except Exception:
-                    row.status = "UNKNOWN"
-                    self.db.save(row)
-                    return row
-                if found:
-                    self._save_from_book(row, found, now)
-                    return row
-        row.status = "REJECTED"
+        try:
+            self._save_from_book(row, send(), now)
+            return row
+        except EntryBlocked:
+            raise
+        except Exception as exc:
+            log.warning("order %s: no clear reply: %s", row.tag, exc)
+            row.message = str(exc)[:200]
+        try:
+            found = broker.orders().get(row.tag)
+        except Exception:
+            found = None
+        if found:
+            self._save_from_book(row, found, now)
+            return row
+        # Never send it again: the book can lag, and the first one may still arrive. `refresh` keeps looking.
+        row.status = "UNKNOWN"
+        self._unconfirmed[row.tag] = self.clock()
         self.db.save(row)
         return row
 
@@ -114,11 +118,16 @@ class OrderManager:
         for r in rows:
             found = book.get(r.tag)
             if found:
+                self._unconfirmed.pop(r.tag, None)
                 if (found.status, found.filled_qty, found.avg_paise) != (r.status, r.filled_qty, r.avg_paise):
                     self._save_from_book(r, found, now)
-            elif r.status == "UNKNOWN" and now - r.created_ts > 30:
-                r.status, r.message = "REJECTED", "not found in the order book"
-                self.db.save(r)
+            elif r.status in ("UNKNOWN", "NEW"):  # NEW: the app stopped between saving and sending
+                # wall clock, because `now` can be a candle time several minutes old
+                waited = self.clock() - self._unconfirmed.setdefault(r.tag, self.clock())
+                if waited > (UNCONFIRMED_ENTRY_S if r.role == "ENTRY" else UNCONFIRMED_EXIT_S):
+                    self._unconfirmed.pop(r.tag, None)
+                    r.status, r.message = "REJECTED", "no reply, and not found in the order book: check your broker app"
+                    self.db.save(r)
         return rows
 
     # ------------------------------------------------------------------ entry

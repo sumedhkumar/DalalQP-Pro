@@ -1,0 +1,289 @@
+{
+ "running": false,
+ "done": 19,
+ "total": 19,
+ "trades": 11,
+ "result": {
+  "start": "2026-10-29",
+  "end": "2026-11-26",
+  "sessions": 19,
+  "universe": "NIFTY50",
+  "min_score": 75,
+  "fingerprint": "c9ba08acacdd",
+  "strategy": "sweep",
+  "demo": false,
+  "stats": {
+   "trades": 11,
+   "wins": 3,
+   "losses": 8,
+   "win_rate": 27.3,
+   "net": -692.39,
+   "gross": -73.4,
+   "costs": 618.99,
+   "avg_r": -0.898,
+   "profit_factor": 0.04,
+   "max_drawdown": 706.39,
+   "curve": [
+    {
+     "ts": 1793344200,
+     "date": "2026-10-30",
+     "equity": 100005.41,
+     "net": 5.41
+    },
+    {
+     "ts": 1793600700,
+     "date": "2026-11-02",
+     "equity": 100014,
+     "net": 8.59
+    },
+    {
+     "ts": 1793603700,
+     "date": "2026-11-02",
+     "equity": 99889.96,
+     "net": -124.04
+    },
+    {
+     "ts": 1793688300,
+     "date": "2026-11-03",
+     "equity": 99869.88,
+     "net": -20.08
+    },
+    {
+     "ts": 1793785500,
+     "date": "2026-11-04",
+     "equity": 99713.13,
+     "net": -156.75
+    },
+    {
+     "ts": 1793785500,
+     "date": "2026-11-04",
+     "equity": 99675.37,
+     "net": -37.76
+    },
+    {
+     "ts": 1794375000,
+     "date": "2026-11-11",
+     "equity": 99506.13,
+     "net": -169.24
+    },
+    {
+     "ts": 1794389400,
+     "date": "2026-11-11",
+     "equity": 99522.88,
+     "net": 16.75
+    },
+    {
+     "ts": 1794389400,
+     "date": "2026-11-11",
+     "equity": 99446.23,
+     "net": -76.65
+    },
+    {
+     "ts": 1794813600,
+     "date": "2026-11-16",
+     "equity": 99313.12,
+     "net": -133.11
+    },
+    {
+     "ts": 1795425000,
+     "date": "2026-11-23",
+     "equity": 99307.61,
+     "net": -5.51
+    }
+   ]
+  },
+  "elapsed_s": 39,
+  "badge": "REPLAY",
+  "excluded": false,
+  "warning": "Only 11 trades. Fewer than 100 is too few to judge any strategy.",
+  "survivorship": "Uses today's index members on past data, which creates survivorship bias.",
+  "trades": [
+   {
+    "date": "2026-10-30",
+    "symbol": "TRENT",
+    "side": "LONG",
+    "score": 80,
+    "qty": 8,
+    "entry": 3038.2,
+    "exit": 3046.5,
+    "reason": "stop after target",
+    "gross": 66.4,
+    "costs": 60.99,
+    "net": 5.41,
+    "r": 0.06
+   },
+   {
+    "date": "2026-11-02",
+    "symbol": "TATASTEEL",
+    "side": "LONG",
+    "score": 85,
+    "qty": 143,
+    "entry": 174.57,
+    "exit": 175.06,
+    "reason": "stop after target",
+    "gross": 70.6,
+    "costs": 62.01,
+    "net": 8.59,
+    "r": 0.088
+   },
+   {
+    "date": "2026-11-02",
+    "symbol": "RELIANCE",
+    "side": "LONG",
+    "score": 99,
+    "qty": 19,
+    "entry": 1254.6,
+    "exit": 1251,
+    "reason": "stop",
+    "gross": -68.4,
+    "costs": 55.64,
+    "net": -124.04,
+    "r": -2.251
+   },
+   {
+    "date": "2026-11-03",
+    "symbol": "TATACONSUM",
+    "side": "LONG",
+    "score": 87,
+    "qty": 23,
+    "entry": 1054.3,
+    "exit": 1056.07,
+    "reason": "stop after target",
+    "gross": 40.8,
+    "costs": 60.88,
+    "net": -20.08,
+    "r": -0.364
+   },
+   {
+    "date": "2026-11-04",
+    "symbol": "ETERNAL",
+    "side": "SHORT",
+    "score": 86,
+    "qty": 72,
+    "entry": 342.75,
+    "exit": 344.15,
+    "reason": "time exit",
+    "gross": -100.8,
+    "costs": 55.95,
+    "net": -156.75,
+    "r": -1.209
+   },
+   {
+    "date": "2026-11-04",
+    "symbol": "ADANIPORTS",
+    "side": "LONG",
+    "score": 93,
+    "qty": 13,
+    "entry": 1901.6,
+    "exit": 1903,
+    "reason": "time exit",
+    "gross": 18.2,
+    "costs": 55.96,
+    "net": -37.76,
+    "r": -0.372
+   },
+   {
+    "date": "2026-11-11",
+    "symbol": "INDIGO",
+    "side": "LONG",
+    "score": 77,
+    "qty": 4,
+    "entry": 5688.5,
+    "exit": 5660,
+    "reason": "stop",
+    "gross": -114,
+    "costs": 55.24,
+    "net": -169.24,
+    "r": -1.659
+   },
+   {
+    "date": "2026-11-11",
+    "symbol": "BSE",
+    "side": "LONG",
+    "score": 93,
+    "qty": 6,
+    "entry": 3895.4,
+    "exit": 3908.33,
+    "reason": "stop after target",
+    "gross": 77.6,
+    "costs": 60.85,
+    "net": 16.75,
+    "r": 0.222
+   },
+   {
+    "date": "2026-11-11",
+    "symbol": "MARUTI",
+    "side": "LONG",
+    "score": 82,
+    "qty": 1,
+    "entry": 13157,
+    "exit": 13116,
+    "reason": "stop",
+    "gross": -41,
+    "costs": 35.65,
+    "net": -76.65,
+    "r": -2.254
+   },
+   {
+    "date": "2026-11-16",
+    "symbol": "JSWSTEEL",
+    "side": "SHORT",
+    "score": 82,
+    "qty": 18,
+    "entry": 1332.1,
+    "exit": 1336.4,
+    "reason": "stop",
+    "gross": -77.4,
+    "costs": 55.71,
+    "net": -133.11,
+    "r": -2.054
+   },
+   {
+    "date": "2026-11-23",
+    "symbol": "AXISBANK",
+    "side": "SHORT",
+    "score": 95,
+    "qty": 17,
+    "entry": 1401.8,
+    "exit": 1398.59,
+    "reason": "stop after target",
+    "gross": 54.6,
+    "costs": 60.11,
+    "net": -5.51,
+    "r": -0.083
+   }
+  ],
+  "label": "OUT-OF-SAMPLE",
+  "label_why": "No earlier run with different settings touched these dates.",
+  "cancelled": false
+ },
+ "error": "",
+ "sessions": [
+  "2026-10-29",
+  "2026-10-30",
+  "2026-11-02",
+  "2026-11-03",
+  "2026-11-04",
+  "2026-11-05",
+  "2026-11-06",
+  "2026-11-09",
+  "2026-11-11",
+  "2026-11-12",
+  "2026-11-13",
+  "2026-11-16",
+  "2026-11-17",
+  "2026-11-18",
+  "2026-11-19",
+  "2026-11-20",
+  "2026-11-23",
+  "2026-11-25",
+  "2026-11-26"
+ ],
+ "history": [
+  {
+   "start": "2026-10-29",
+   "end": "2026-11-26",
+   "fingerprint": "c9ba08acacdd"
+  }
+ ]
+}

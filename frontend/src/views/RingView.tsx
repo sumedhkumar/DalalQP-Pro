@@ -60,7 +60,7 @@ function StockPlate({ row, plate, up, onOpen, onHover, compact }: {
         boxShadow: active ? "0 0 0 3px #f0b429, 0 4px 10px rgb(0 0 0 / .5)" : "inset 0 1px 0 rgb(255 255 255 / .6), 0 3px 8px rgb(0 0 0 / .5)",
       }}
       aria-label={`${row.symbol} ${pct(row.change)} at ${price(row.price)}. ${row.status_text}`}>
-      <span className={`min-w-0 flex-1 whitespace-nowrap ${plate && plate.h < 46 ? "leading-none [&>span+span]:mt-0.5" : "leading-tight"}`}>
+      <span className={`min-w-0 flex-1 whitespace-nowrap ${plate && plate.h < 46 ? "leading-none [&>span+span]:mt-0.5" : plate && plate.h < 68 ? "leading-[1.15]" : "leading-tight"}`}>
         <span className="flex items-baseline justify-between gap-2">
           <motion.span layoutId={`sym-${row.symbol}`} className="min-w-0 truncate text-[0.95rem] font-bold">{row.symbol}</motion.span>
           <span className={`num text-[0.875rem] font-semibold ${up ? "text-[#0b4a2b]" : "text-[#7a1a10]"}`}>

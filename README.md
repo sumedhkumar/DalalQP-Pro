@@ -173,6 +173,7 @@ Check the rules that apply to you for API and algorithmic trading with your brok
 | Install fails | Check your internet, delete the `.venv` folder and `frontend/node_modules`, run again |
 | `Already running at ...` | A copy is running. Open that address, or stop it with Ctrl+C first |
 | SYNTHETIC banner | No market data could be downloaded. Connect to the internet and restart |
+| A real order says "no reply" | The broker did not confirm it and the app will not send it again. Check your broker's own app |
 | No trade all day | Normal. Open **Why no trade?** |
 | Nifty 100 or 500 is greyed out | Still downloading. Wait a few minutes |
 | Broker test fails | Check the four values and that your computer's clock is correct (TOTP depends on it) |
@@ -184,10 +185,11 @@ Check the rules that apply to you for API and algorithmic trading with your brok
 .venv/Scripts/python -m pytest          # backend tests (macOS: .venv/bin/python)
 cd frontend
 npx tsc --noEmit -p . && npm test       # type check and unit tests
-npx playwright install chromium         # once
-npx playwright test                     # browser tests; starts its own copy of the app
+npx playwright test                     # browser tests in Google Chrome; starts its own copy of the app
 SHOTS=1 npx playwright test screens     # retake screenshots
 ```
+To test in another browser set `PW_CHANNEL=msedge`, or run `npx playwright install chromium` and set `PW_CHANNEL=chromium`.
+
 To add another broker see [docs/ADDING_A_BROKER.md](docs/ADDING_A_BROKER.md). Choices made while building are in [DECISIONS.md](DECISIONS.md).
 
 ## Citation

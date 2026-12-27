@@ -161,6 +161,18 @@ class Instruments:
         return self.map[symbol]
 
 
+def feed_time(rows: list[dict]) -> float | None:
+    """Newest exchange time in a batch of quotes ("26-Nov-2026 10:46:10", IST), or None if there is none."""
+    best = None
+    for row in rows:
+        try:
+            ts = dt.datetime.strptime(str(row.get("exchFeedTime")), "%d-%b-%Y %H:%M:%S").replace(tzinfo=IST).timestamp()
+        except ValueError:
+            continue
+        best = ts if best is None else max(best, ts)
+    return best
+
+
 class AngelProvider(BarStore):
     badge = "LIVE"
     name = "Angel One SmartAPI"
@@ -193,6 +205,10 @@ class AngelProvider(BarStore):
 
     def data_age(self, t: int) -> float:
         return max(0.0, self.clock() - self.last_data) if self.last_data else float("inf")
+
+    def _saw(self, exchange_ts: float | None) -> None:
+        now = self.clock()
+        self.last_data = max(self.last_data, min(now, exchange_ts) if exchange_ts else now)
 
     # ------------------------------------------------------------------ quotes
     def _call(self, fn, limiter: RateLimiter, tries: int = 4):
@@ -228,11 +244,13 @@ class AngelProvider(BarStore):
         for i in range(0, len(ids), 50):
             batch = ids[i:i + 50]
             data = self._call(lambda api: api.getMarketData("FULL", {"NSE": batch}), self.quote_limit)
-            for row in (data or {}).get("fetched", []):
+            rows = (data or {}).get("fetched", [])
+            for row in rows:
                 symbol = tokens.get(str(row.get("symbolToken")))
                 if symbol:
                     self.quotes[symbol] = row
-            self.last_data = self.clock()
+            if rows:  # age is measured from the exchange's time, so a frozen feed counts as stale
+                self._saw(feed_time(rows))
 
     def snapshot(self, symbols: list[str], day: str, t: int) -> list[Quote]:
         out = []
@@ -308,7 +326,7 @@ class AngelProvider(BarStore):
     # ------------------------------------------------------------------ ticks
     def on_tick(self, symbol: str, price: float, day_volume: float, ts: float) -> None:
         """Build 5-minute candles from ticks."""
-        self.last_data = self.clock()
+        self._saw(ts)
         row = self.quotes.get(symbol)
         if row is not None:
             row["ltp"] = price

@@ -318,7 +318,8 @@ def test_kill_retries_a_failed_close():
         desk.retry_kill()
         desk.db.trades()
     # an order left UNKNOWN is resolved once the book is readable again
-    desk.t += 60
+    now = desk.oms.clock()
+    desk.oms.clock = lambda: now + 60
     desk.retry_kill()
     assert desk.db.trade(trade.id).state == "CLOSED"
 

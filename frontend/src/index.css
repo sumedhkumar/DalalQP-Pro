@@ -17,6 +17,8 @@
 }
 
 :root { color-scheme: dark; }
+/* these sit on cream paper, where dark-mode controls look ticked or vanish */
+input[type="time"], input[type="checkbox"] { color-scheme: light; }
 html { font-size: 16px; }
 html.recording { font-size: 17.2px; }
 html, body, #root { height: 100%; }

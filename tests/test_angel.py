@@ -121,12 +121,67 @@ def test_timeout_after_accept_is_not_sent_twice(tmp_path):
     assert trade.state == "WORKING" and len(fake.placed) == 1 and len(fake.book) == 1
 
 
-def test_timeout_without_accept_retries_once(tmp_path):
+def test_lost_order_is_never_sent_again(tmp_path):
     fake = fakes.FakeSmart()
     fake.fail_place = ["timeout"]
     desk = live_desk(tmp_path, fake)
+    now = [1000.0]
+    desk.oms.clock = lambda: now[0]
     trade = working(desk)
-    assert trade.state == "WORKING" and len(fake.placed) == 2 and len(fake.book) == 1
+    assert trade.state == "WORKING" and len(fake.placed) == 1
+    # the candle clock can be minutes ahead of the order; only real time may give up on it
+    now[0] += 5
+    assert desk.oms.sync(trade.id, desk.t + 600).state == "WORKING"
+    now[0] += 30
+    done = desk.oms.sync(trade.id, desk.t)
+    assert done.state == "REJECTED" and "check your broker app" in done.note and len(fake.placed) == 1
+
+
+def test_order_that_reaches_the_book_late_is_adopted(tmp_path):
+    fake = fakes.FakeSmart()
+    fake.fail_place = ["timeout_after_accept"]
+    desk = live_desk(tmp_path, fake)
+    real, lag = fake.orderBook, [2]
+
+    def lagging():
+        lag[0] -= 1
+        return {"status": True, "data": []} if lag[0] >= 0 else real()
+
+    fake.orderBook = lagging
+    trade = working(desk)
+    fake.fill(fake.find("ENTRY"), price=101.33)
+    done = desk.oms.sync(trade.id, desk.t + 600)
+    assert done.state == "OPEN" and sum("ENTRY" in p["ordertag"] for p in fake.placed) == 1
+
+
+def test_lost_stop_closes_the_position_instead_of_sending_another(tmp_path):
+    fake = fakes.FakeSmart()
+    desk = live_desk(tmp_path, fake)
+    now = [1000.0]
+    desk.oms.clock = lambda: now[0]
+    trade = working(desk)
+    fake.fill(fake.find("ENTRY"), price=101.33)
+    fake.fail_place = ["timeout"]
+    desk.oms.sync(trade.id, desk.t)
+    now[0] += 11
+    desk.oms.sync(trade.id, desk.t)
+    assert sum("STOP" in p["ordertag"] for p in fake.placed) == 1
+    assert fake.find("EXIT")["transactiontype"] == "SELL"
+
+
+def test_frozen_feed_is_stale_even_when_the_broker_keeps_answering(tmp_path):
+    fake = fakes.FakeSmart()
+    ins = fakes.instruments(tmp_path, ["S0"])
+    ins.load()
+    clock = [float(at(20))]
+    provider = AngelProvider(fakes.session(fake), ins, sleep=lambda s: None, clock=lambda: clock[0])
+    stamp = dt.datetime.fromtimestamp(at(20), dt.timezone(dt.timedelta(hours=5, minutes=30))).strftime("%d-%b-%Y %H:%M:%S")
+    fake.market["1000"] = {"symbolToken": "1000", "ltp": 110, "close": 100, "exchFeedTime": stamp}
+    provider.refresh_quotes(["S0"])
+    assert provider.data_age(0) == 0
+    clock[0] += 60
+    provider.refresh_quotes(["S0"])
+    assert provider.data_age(0) == 60
 
 
 def test_rejected_entry(tmp_path):

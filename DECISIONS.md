@@ -38,3 +38,16 @@ Choices made where the build prompt was silent, unclear or impractical. The safe
 - "Dummy trades" are a separate Demo Momentum strategy rather than loosened 1992 Sweep rules, so real results stay honest.
 - Demo trades reuse the test-fixture flag: excluded from statistics and the live lock count, and blocked from any broker.
 - Demo trading has looser limits (5 open, 40 a day, 5% daily loss, no cooldown).
+
+## Changes made in this copy
+This folder is based on [DalalQP-Pro](https://github.com/sumedhkumar/DalalQP-Pro), commit `6e45e11` (MIT, Sumedh Kumar). It was checked against the build prompt on Windows 11 with Python 3.15 and these things were changed:
+- **Non-English folder names.** Yahoo downloads failed when the project path had letters such as 文档, because the download library cannot open its certificate file there. A copy of the file is kept in the temporary folder. Certificate checks stay on.
+- **Python 3.15.** It gets a newer numpy, because the pinned version has no build for it.
+- **A real order is never sent twice.** An order with no reply used to be sent once more if the broker's order book did not show it yet. The book can lag, so it is now only looked for: 30 seconds for an entry, 10 for an exit. An entry that never appears is marked rejected with a note to check the broker's app. A protective stop that never appears closes the position.
+- **Those waits use the real clock.** They used the candle time, which can be minutes old, so the app could give up on a live order too early.
+- **Stale live prices.** Age is measured from the exchange's time on the quote, not from when the reply arrived, so a frozen feed blocks new entries. The computer's clock must be right.
+- `run.py` installs interface packages with `npm ci`, so the lock file is followed exactly and not rewritten.
+- Browser tests use the installed Google Chrome by default.
+- The hall at the end of the opening is furnished (quote boards, desks, telephones, slips). The boards carry chalk strokes, not figures, so no made-up price is shown.
+- Tick boxes and time fields use light controls on cream paper. An empty tick box used to look ticked, which mattered for the static IP lock.
+- The strategy guide now says what the code does: after T1 the stop moves to entry plus costs and stays there.

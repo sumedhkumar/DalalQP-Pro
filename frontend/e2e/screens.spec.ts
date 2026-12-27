@@ -54,7 +54,9 @@ test("every screen at three sizes", async ({ browser }) => {
         await expect(page.getByTestId("opening")).toBeVisible();
         await page.waitForTimeout(2500);
         await shot("01-opening");
-        await page.getByRole("button", { name: "Skip opening" }).click();
+        // on a busy computer it may have ended by itself already
+        await page.getByRole("button", { name: "Skip opening" }).click({ timeout: 1500 }).catch(() => {});
+        await expect(page.getByRole("heading", { name: "Members’ Entry" })).toBeVisible();
         await shot("02-support-counter");
         await passEntry(page);
         await shot("03-tour");
@@ -87,7 +89,7 @@ test("every screen at three sizes", async ({ browser }) => {
       await shot("04-ring");
       for (const [route, name] of [["/chart", "05-chart-room"], ["/slips", "06-slips"], ["/khata", "07-khata"], ["/records", "08-record-room"], ["/trunk", "09-trunk-call"], ["/settings", "10-settings"], ["/market", "11-strategy-market"]]) {
         await go(route);
-        await page.waitForTimeout(500);
+        await page.waitForTimeout(route === "/chart" ? 4000 : 500); // the chart marks are drawn in one by one
         if (route === "/records" && first) {
           await page.getByRole("button", { name: "Run backtest" }).click();
           await expect(page.getByTestId("backtest-result")).toBeVisible({ timeout: 300_000 });

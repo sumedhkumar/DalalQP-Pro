@@ -36,6 +36,141 @@ function sign(text: string, sub: string) {
   return t;
 }
 
+/** A chalk board. The rows are chalk strokes, not figures: there are no prices before the market data loads. */
+function chalkboard(title: string, seed: number) {
+  const c = document.createElement("canvas");
+  c.width = 640;
+  c.height = 384;
+  const g = c.getContext("2d")!;
+  g.fillStyle = "#101c18";
+  g.fillRect(0, 0, 640, 384);
+  g.strokeStyle = "rgba(241,228,198,0.35)";
+  g.lineWidth = 2;
+  for (const x of [300, 420, 530]) {
+    g.beginPath();
+    g.moveTo(x, 84);
+    g.lineTo(x, 368);
+    g.stroke();
+  }
+  g.textAlign = "center";
+  g.fillStyle = "#f1e4c6";
+  g.font = "44px 'Rozha One', serif";
+  g.fillText(title, 320, 56);
+  let r = seed;
+  const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+  g.lineCap = "round";
+  for (let y = 108; y < 372; y += 33) {
+    for (const [x, w] of [[28, 235], [318, 82], [438, 74], [548, 66]]) {
+      g.strokeStyle = `rgba(241,228,198,${0.45 + rnd() * 0.45})`;
+      g.lineWidth = 5;
+      g.beginPath();
+      g.moveTo(x, y);
+      const end = x + w * (0.55 + rnd() * 0.45);
+      for (let k = x; k < end; k += 7) g.lineTo(k, y + (rnd() - 0.5) * 11);
+      g.stroke();
+    }
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+const WOOD = { color: "#5a3420", roughness: 0.55, metalness: 0.05 };
+// torn slips left on the floor: x, z, turn
+const SLIPS = Array.from({ length: 46 }, (_, i) => {
+  const a = i * 2.39996;
+  const d = 0.6 + ((i * 37) % 46) / 46 * 4.6;
+  return [Math.cos(a) * d, -7.6 + Math.sin(a) * d * 0.8, a] as const;
+});
+
+function Hall() {
+  const boards = useMemo(() => [chalkboard("खरीद · BUY", 7), chalkboard("RING CARD", 91), chalkboard("बेच · SELL", 23)], []);
+  useEffect(() => () => boards.forEach((b) => b.dispose()), [boards]);
+  return (
+    <>
+      <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 4.5, -6.6]}>
+        <planeGeometry args={[12.8, 11.2]} />
+        <meshStandardMaterial color="#6f6246" roughness={0.95} />
+      </mesh>
+      {[-3.4, -6, -8.6].map((z) => (
+        <mesh key={z} position={[0, 4.38, z]}>
+          <boxGeometry args={[12.8, 0.24, 0.3]} />
+          <meshStandardMaterial {...WOOD} />
+        </mesh>
+      ))}
+      {boards.map((map, i) => (
+        <group key={i} position={[(i - 1) * 3.9, 2.55, -11.9]}>
+          <mesh>
+            <boxGeometry args={[3.5, 2.16, 0.08]} />
+            <meshStandardMaterial {...BRASS} />
+          </mesh>
+          <mesh position={[0, 0, 0.06]}>
+            <planeGeometry args={[3.34, 2]} />
+            <meshStandardMaterial map={map} roughness={0.9} emissive="#ffffff" emissiveMap={map} emissiveIntensity={0.25} />
+          </mesh>
+        </group>
+      ))}
+      {/* wooden panelling with a brass rail */}
+      <mesh position={[0, 0.55, -11.92]}>
+        <boxGeometry args={[12.8, 1.1, 0.12]} />
+        <meshStandardMaterial {...WOOD} />
+      </mesh>
+      {[-6.34, 6.34].map((x) => (
+        <group key={x}>
+          <mesh position={[x, 0.55, -6.5]}>
+            <boxGeometry args={[0.12, 1.1, 11]} />
+            <meshStandardMaterial {...WOOD} />
+          </mesh>
+          <mesh position={[x * 0.995, 1.13, -6.5]}>
+            <boxGeometry args={[0.1, 0.06, 11]} />
+            <meshStandardMaterial {...BRASS} />
+          </mesh>
+          {[-3.6, -6, -8.4].map((z) => (
+            <mesh key={z} position={[x * 0.985, 2.6, z]} rotation={[0, x < 0 ? Math.PI / 2 : -Math.PI / 2, 0]}>
+              <planeGeometry args={[1.1, 1.9]} />
+              <meshStandardMaterial color="#3a2c12" emissive="#f0a040" emissiveIntensity={0.55} />
+            </mesh>
+          ))}
+        </group>
+      ))}
+      {/* brokers' desks with telephones */}
+      {[-4.6, 4.6].flatMap((x) => [-4.4, -6.7, -9].map((z) => (
+        <group key={`${x}${z}`} position={[x, 0, z]}>
+          <mesh position={[0, 0.42, 0]}>
+            <boxGeometry args={[1.5, 0.84, 0.8]} />
+            <meshStandardMaterial {...WOOD} color="#6b4126" />
+          </mesh>
+          <mesh position={[x < 0 ? 0.35 : -0.35, 0.92, 0]}>
+            <boxGeometry args={[0.28, 0.16, 0.24]} />
+            <meshStandardMaterial color="#17110d" roughness={0.25} />
+          </mesh>
+          <mesh position={[x < 0 ? 0.35 : -0.35, 1.04, 0]} rotation={[0, 0, Math.PI / 2]}>
+            <capsuleGeometry args={[0.045, 0.3, 4, 8]} />
+            <meshStandardMaterial color="#17110d" roughness={0.25} />
+          </mesh>
+          <mesh position={[x < 0 ? -0.25 : 0.25, 0.86, 0.05]} rotation={[-Math.PI / 2, 0, 0.3]}>
+            <planeGeometry args={[0.36, 0.5]} />
+            <meshStandardMaterial color="#f1e4c6" />
+          </mesh>
+        </group>
+      )))}
+      {/* posts under the ring rail */}
+      {Array.from({ length: 16 }, (_, i) => (i / 16) * Math.PI * 2).map((a) => (
+        <mesh key={a} position={[Math.cos(a) * 2.6, 0.36, -8 + Math.sin(a) * 2.6]}>
+          <cylinderGeometry args={[0.04, 0.05, 0.74, 8]} />
+          <meshStandardMaterial {...BRASS} />
+        </mesh>
+      ))}
+      {SLIPS.map(([x, z, turn], i) => (
+        <mesh key={i} position={[x, 0.015 + i * 0.0004, z]} rotation={[-Math.PI / 2, 0, turn]}>
+          <planeGeometry args={[0.2, 0.13]} />
+          <meshStandardMaterial color={i % 4 ? "#f1e4c6" : "#e9c46a"} />
+        </mesh>
+      ))}
+    </>
+  );
+}
+
 function Scene({ tl }: { tl: React.RefObject<Timeline> }) {
   const left = useRef<THREE.Group>(null);
   const right = useRef<THREE.Group>(null);
@@ -154,6 +289,7 @@ function Scene({ tl }: { tl: React.RefObject<Timeline> }) {
         <meshStandardMaterial color="#2a2018" roughness={0.6} metalness={0.2} />
       </mesh>
       {/* the hall */}
+      <Hall />
       <mesh position={[0, 2.25, -12]}>
         <planeGeometry args={[12.8, 4.5]} />
         <meshStandardMaterial color="#0d332c" />

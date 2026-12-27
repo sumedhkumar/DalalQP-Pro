@@ -62,7 +62,7 @@ A separate dummy strategy ([backend/engine/momentum.py](../backend/engine/moment
 ## Managing the trade
 - Quantity comes from risk: 0.5% of capital per trade, capped at 25% of capital in one position.
 - Exits are split 50% at T1, 30% at T2, 20% at T3. Under 5 shares, one exit at 2R.
-- After T1 the stop moves to entry. After T2 it moves to T1.
+- After T1 the stop moves to entry plus costs, and stays there.
 - One stop and one target rest at a time.
 - Everything is closed at 15:15.
 

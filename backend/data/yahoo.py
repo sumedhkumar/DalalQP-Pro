@@ -7,8 +7,12 @@ from __future__ import annotations
 
 import datetime as dt
 import logging
+import os
+import shutil
+import tempfile
 import threading
 import time
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -22,6 +26,29 @@ log = logging.getLogger("dalal.yahoo")
 BATCH = 50
 LAG_DAYS = 30
 WINDOW_DAYS = 59
+
+
+def ascii_ca_bundle() -> str:
+    """certifi's certificates at a path libcurl can open: on Windows it cannot read non-English folder names."""
+    import certifi
+
+    path = certifi.where()
+    if path.isascii():
+        return path
+    for base in (tempfile.gettempdir(), os.environ.get("LOCALAPPDATA", ""), os.environ.get("PROGRAMDATA", "")):
+        if base and base.isascii() and os.path.isdir(base):
+            folder = os.path.join(base, "dalal-pilot-92")
+            os.makedirs(folder, exist_ok=True)
+            return shutil.copyfile(path, os.path.join(folder, "cacert.pem"))
+    return path
+
+
+@lru_cache(maxsize=1)
+def http_session():
+    """One browser-like session for every Yahoo request, with certificate checks on."""
+    from curl_cffi import requests
+
+    return requests.Session(impersonate="chrome", verify=ascii_ca_bundle())
 
 
 def ticker(symbol: str) -> str:
@@ -61,7 +88,8 @@ def download(symbols: list[str], period: str, interval: str, retries: int = 3) -
     for attempt in range(retries):
         try:
             data = yf.download([ticker(s) for s in symbols], period=period, interval=interval,
-                               group_by="ticker", auto_adjust=False, progress=False, threads=True, timeout=20)
+                               group_by="ticker", auto_adjust=False, progress=False, threads=True, timeout=20,
+                               session=http_session())
             out = {}
             for s in symbols:
                 t = ticker(s)

@@ -92,7 +92,7 @@ def ensure_frontend(node: str, rebuild: bool) -> Path:
         if not npm:
             fail("npm was not found next to Node.js")
         say("Installing interface packages")
-        subprocess.check_call([npm, "install", "--no-audit", "--no-fund"], cwd=FRONTEND)
+        subprocess.check_call([npm, "ci", "--no-audit", "--no-fund"], cwd=FRONTEND)
         stamp("node", want)
     built = digest(FRONTEND / "src", FRONTEND / "index.html", FRONTEND / "vite.config.ts",
                    FRONTEND / "package.json", ROOT / "config" / "links.json")

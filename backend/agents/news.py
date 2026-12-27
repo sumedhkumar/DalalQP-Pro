@@ -42,8 +42,10 @@ def adjustment(score: float, side: str, weight: int) -> int:
 def yahoo_headlines(symbol: str) -> list[tuple[int, str, str]]:
     import yfinance as yf
 
+    from ..data.yahoo import http_session
+
     out = []
-    for item in yf.Ticker(f"{symbol}.NS").news or []:
+    for item in yf.Ticker(f"{symbol}.NS", session=http_session()).news or []:
         body = item.get("content") or item
         title = body.get("title")
         when = body.get("pubDate") or body.get("providerPublishTime")

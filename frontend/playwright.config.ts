@@ -10,7 +10,8 @@ export default defineConfig({
   use: {
     baseURL: process.env.DALAL_URL ?? "http://127.0.0.1:5173",
     viewport: { width: 1920, height: 1080 },
-    channel: "chromium",
+    // the installed Google Chrome; PW_CHANNEL=msedge or chromium picks another
+    channel: process.env.PW_CHANNEL ?? "chrome",
     launchOptions: { args: ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"] },
     trace: "retain-on-failure",
   },
